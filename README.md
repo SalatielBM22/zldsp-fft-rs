@@ -56,6 +56,9 @@ Full `forward_unordered` + `zconvolve_accumulate` + `backward_unordered` pipelin
 
 See [`docs/benchmarks/README.md`](https://github.com/SalatielBM22/TimeLessFFT/blob/main/docs/benchmarks/README.md) for all 300 DPI throughput & speedup charts, raw CSVs, and per-size unordered convolution tables, and [`docs/ARCHITECTURE_AND_LIMITATIONS.md`](https://github.com/SalatielBM22/TimeLessFFT/blob/main/docs/ARCHITECTURE_AND_LIMITATIONS.md) for architecture details and known limitations.
 
+
+- **Normalized backward variants & `UnorderedSpectrum` bridge**: `Cfft::{try_,}backward_*_normalized` (`1/N`), `Rfft::{try_,}backward_*_normalized` (`2/N`), and `Rfft::try_{unordered_to_ordered,ordered_to_unordered}_{aos,soa}`.
+
 ## Quick Start
 
 ### 1. Add to `Cargo.toml`

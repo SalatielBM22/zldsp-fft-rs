@@ -9,6 +9,8 @@ pub(crate) mod cfft;
 pub(crate) mod dispatch_rfft;
 pub(crate) mod dispatch_sealed;
 pub(crate) mod rfft;
+pub(crate) mod rfft_unordered;
+pub(crate) mod scale;
 
 pub use cfft::Cfft;
 pub use dispatch_sealed::FloatSimdSealed;

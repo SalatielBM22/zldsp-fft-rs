@@ -310,6 +310,115 @@ where
             .unwrap_or_else(|e| panic_fft_error(e));
     }
 
+    /// Fallible normalized backward CFFT: AoS -> AoS (`output *= 1 / size`).
+    ///
+    /// Because `size = 2^order`, `1 / size` is an exact IEEE-754 dyadic power of two
+    /// (zero extra rounding error outside subnormals).
+    pub fn try_backward_aos_normalized(
+        &mut self,
+        input: &[Complex<F>],
+        output: &mut [Complex<F>],
+    ) -> Result<(), FftError> {
+        self.try_backward_aos(input, output)?;
+        let n = self.size();
+        if n > 1 {
+            let scale = F::from_f64(1.0 / (n as f64));
+            F::dispatch_scale_complex_slice(self.level, &mut output[..n], scale);
+        }
+        Ok(())
+    }
+
+    /// Normalized backward CFFT: AoS -> AoS (`output *= 1 / size`).
+    pub fn backward_aos_normalized(&mut self, input: &[Complex<F>], output: &mut [Complex<F>]) {
+        self.try_backward_aos_normalized(input, output)
+            .unwrap_or_else(|e| panic_fft_error(e));
+    }
+
+    /// Fallible normalized backward CFFT: AoS -> SoA (`out_re, out_im *= 1 / size`).
+    pub fn try_backward_aos_to_soa_normalized(
+        &mut self,
+        input: &[Complex<F>],
+        out_re: &mut [F],
+        out_im: &mut [F],
+    ) -> Result<(), FftError> {
+        self.try_backward_aos_to_soa(input, out_re, out_im)?;
+        let n = self.size();
+        if n > 1 {
+            let scale = F::from_f64(1.0 / (n as f64));
+            F::dispatch_scale_slice(self.level, &mut out_re[..n], scale);
+            F::dispatch_scale_slice(self.level, &mut out_im[..n], scale);
+        }
+        Ok(())
+    }
+
+    /// Normalized backward CFFT: AoS -> SoA (`out_re, out_im *= 1 / size`).
+    pub fn backward_aos_to_soa_normalized(
+        &mut self,
+        input: &[Complex<F>],
+        out_re: &mut [F],
+        out_im: &mut [F],
+    ) {
+        self.try_backward_aos_to_soa_normalized(input, out_re, out_im)
+            .unwrap_or_else(|e| panic_fft_error(e));
+    }
+
+    /// Fallible normalized backward CFFT: SoA -> AoS (`output *= 1 / size`).
+    pub fn try_backward_soa_to_aos_normalized(
+        &mut self,
+        in_re: &[F],
+        in_im: &[F],
+        output: &mut [Complex<F>],
+    ) -> Result<(), FftError> {
+        self.try_backward_soa_to_aos(in_re, in_im, output)?;
+        let n = self.size();
+        if n > 1 {
+            let scale = F::from_f64(1.0 / (n as f64));
+            F::dispatch_scale_complex_slice(self.level, &mut output[..n], scale);
+        }
+        Ok(())
+    }
+
+    /// Normalized backward CFFT: SoA -> AoS (`output *= 1 / size`).
+    pub fn backward_soa_to_aos_normalized(
+        &mut self,
+        in_re: &[F],
+        in_im: &[F],
+        output: &mut [Complex<F>],
+    ) {
+        self.try_backward_soa_to_aos_normalized(in_re, in_im, output)
+            .unwrap_or_else(|e| panic_fft_error(e));
+    }
+
+    /// Fallible normalized backward CFFT: SoA -> SoA (`out_re, out_im *= 1 / size`).
+    pub fn try_backward_soa_normalized(
+        &mut self,
+        in_re: &[F],
+        in_im: &[F],
+        out_re: &mut [F],
+        out_im: &mut [F],
+    ) -> Result<(), FftError> {
+        self.try_backward_soa(in_re, in_im, out_re, out_im)?;
+        let n = self.size();
+        if n > 1 {
+            let scale = F::from_f64(1.0 / (n as f64));
+            F::dispatch_scale_slice(self.level, &mut out_re[..n], scale);
+            F::dispatch_scale_slice(self.level, &mut out_im[..n], scale);
+        }
+        Ok(())
+    }
+
+    /// Normalized backward CFFT: SoA -> SoA (`out_re, out_im *= 1 / size`).
+    pub fn backward_soa_normalized(
+        &mut self,
+        in_re: &[F],
+        in_im: &[F],
+        out_re: &mut [F],
+        out_im: &mut [F],
+    ) {
+        self.try_backward_soa_normalized(in_re, in_im, out_re, out_im)
+            .unwrap_or_else(|e| panic_fft_error(e));
+    }
+
     #[inline(always)]
     fn run<const IS_FORWARD: bool>(
         &mut self,
