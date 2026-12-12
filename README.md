@@ -56,8 +56,7 @@ Full `forward_unordered` + `zconvolve_accumulate` + `backward_unordered` pipelin
 
 See [`docs/benchmarks/README.md`](https://github.com/SalatielBM22/TimeLessFFT/blob/main/docs/benchmarks/README.md) for all 300 DPI throughput & speedup charts, raw CSVs, and per-size unordered convolution tables, and [`docs/ARCHITECTURE_AND_LIMITATIONS.md`](https://github.com/SalatielBM22/TimeLessFFT/blob/main/docs/ARCHITECTURE_AND_LIMITATIONS.md) for architecture details and known limitations.
 
-
-- **Normalized backward variants & `UnorderedSpectrum` bridge**: `Cfft::{try_,}backward_*_normalized` (`1/N`), `Rfft::{try_,}backward_*_normalized` (`2/N`), and `Rfft::try_{unordered_to_ordered,ordered_to_unordered}_{aos,soa}`.
+- **Normalized backward variants & `UnorderedSpectrum` bridge**: `Cfft::{try_,}backward_*_normalized` (`1/N`), `Rfft::{try_,}backward_*_normalized` (`2/N`), `Rfft::try_unordered_to_ordered_{aos,soa}`, and `Rfft::try_ordered_{aos,soa}_to_unordered`.
 
 ## Quick Start
 
@@ -157,8 +156,8 @@ Full `N = 64..4096` tables & API-vs-native separation: [Ryzen 2300U Zen 1 (`late
 ## Verification & Metrology
 
 Every PR runs:
-- **Ergün (1995) Algebraic `O(N log N)` Verifier (`tests/ergun_verify.rs`)**: Linearity, circular-shift modulation, impulse response, and round-trip checks across every `order = 1..=16` (`N = 2..65536`), `f32`/`f64`, and 5 BMOA stress families.
-- **169-Bit `mpmath` / `gmpy2` Golden Oracle (`scripts/verify_oracle_mpmath.py`)**: **32/32** cases (`CFFT`, `RFFT`, Bailey `N = 65536` + 2 exact dyadic `b-dyad` checks, and 8 `rfft_uconv` circular convolution cases): `CFFT f64` `312.5–316.6 dB` (Parseval `<= 2.25e-16`), `CFFT f32` `138.2–141.1 dB`, `rfft_uconv f32` `133.2–136.7 dB`, `rfft_uconv f64` `307.1–313.0 dB`.
+- **Ergün (1995) Algebraic `O(N log N)` Verifier (`tests/ergun_verify.rs`)**: Linearity, circular-shift modulation, impulse response, and round-trip checks across every `order = 1..=20` (`N = 2..1,048,576`, including bit-exact dyadic stimuli), `f32`/`f64`, and 5 BMOA stress families.
+- **169-Bit `mpmath` / `gmpy2` Golden Oracle (`scripts/verify_oracle_mpmath.py`)**: **32/32** cases across AVX2+FMA, forced 128-bit `Level::Sse4_2`, and AArch64 NEON (`CFFT`, `RFFT`, Bailey `N = 65536` + 2 exact dyadic `b-dyad` checks, and 8 `rfft_uconv` circular convolution cases): `CFFT f64` `312.5–316.6 dB` (Parseval `<= 2.25e-16`), `CFFT f32` `138.2–141.1 dB`, `rfft_uconv f32` `133.2–136.7 dB`, `rfft_uconv f64` `307.1–313.0 dB`.
 - **Multi-ISA Assembly Audit (`scripts/check_asm.py`)**: Zero inner-loop panics/allocs, zero NEON `fneg` (`aarch64`), zero AVX2 `vinsertps` (`x86_64`), and bounded stack frames (`peak_stack = 960 B <= 1024 B` on AArch64; `<= 2048 B` on x86-64 across both `+sse4.2` and `x86-64-v3`).
 
 ```bash
