@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 SalatielBM22
 
+#![forbid(unsafe_code)]
+
 //! Raw IEEE-754 binary I/O harness for the >=128-bit Python `mpmath` oracle
 //! (`scripts/verify_oracle_mpmath.py`).
 //!
@@ -224,13 +226,11 @@ fn resolve_level(spec: &str) -> Level {
         "sse42" => {
             #[cfg(target_arch = "x86_64")]
             {
-                assert!(
-                    std::arch::is_x86_feature_detected!("sse4.2")
-                        && std::arch::is_x86_feature_detected!("cmpxchg16b")
-                        && std::arch::is_x86_feature_detected!("popcnt"),
-                    "CPU does not support SSE4.2"
-                );
-                Level::Sse4_2(unsafe { fearless_simd::Sse4_2::assume_supported() })
+                Level::Sse4_2(
+                    detect_level()
+                        .as_sse4_2()
+                        .expect("CPU does not support SSE4.2"),
+                )
             }
             #[cfg(not(target_arch = "x86_64"))]
             {

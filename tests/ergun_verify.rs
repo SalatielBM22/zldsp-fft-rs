@@ -574,7 +574,7 @@ fn ergun_rfft_and_unordered_all_orders_f64() {
 const LARGE_FAMILIES: [StressFamily; 2] = [StressFamily::Broadband, StressFamily::HighDynamicRange];
 
 /// Verifies bit-exact forward DFT on dyadic tones `k in {0, N/4, N/2, 3N/4}`
-/// where all complex twiddles lie in `{?1, ?i}` and zero rounding occurs.
+/// where all complex twiddles lie in `{+1, -1, +i, -i}` and zero rounding occurs.
 fn verify_dyadic_bit_exact_cfft_f32(order: usize) {
     let n = 1usize << order;
     let mut fft = Cfft::<f32>::new(order);
