@@ -5,6 +5,19 @@ All notable changes to `timeless-fft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Microarchitecture-aware planner & optional `Wisdom`**: safe (`#![forbid(unsafe_code)]`, `no_std` + optional `std`) host/cache geometry detection (`src/plan/microarch.rs`), `PlanMode::{Deterministic, Measure}`, host-scoped `Wisdom` text format (`timeless-fft-wisdom-v1`) with FFTW3-style cross-CPU isolation, `FftError::InvalidWisdom`, and `Cfft::try_with_plan` / `Rfft::try_with_plan` (`with_plan`, `selected_schedule_name`).
+- **Interleaved `f32x8` L1 codelet for `N = 64` (H5)**: dedicated safe x86-64 AVX2 `order6_interleaved` kernel delivering +35?38% on Zen 1 and 1.92? PFFFT on EPYC 7763.
+- **Full-ISA 169-bit `mpmath` CI oracle**: extended `examples/oracle_dump.rs` and `scripts/verify_oracle_mpmath.py` with `--level [auto|sse42|fallback]`, running 169-bit verification in CI across AVX2+FMA, forced 128-bit SSE4.2, and AArch64 NEON (`ubuntu-24.04-arm`).
+- **Large-`N` algebraic & bit-exact dyadic verification**: extended `tests/ergun_verify.rs` through `order = 17..=20` (`N = 131,072..1,048,576`) including bit-exact dyadic stimuli (`k in {0, N/4, N/2, 3N/4}`).
+- **Per-call tail-latency (10,000 samples) & `--mode both` profile on AMD Ryzen 3 PRO 2300U (Zen 1 AVX2+FMA)** with honest WSL2 `manifest.json` provenance in `docs/benchmarks/hosts/ryzen-2300u-zen1-avx2/`.
+
+### Changed
+- **Internal modularization (zero SemVer breakage)**: split monolithic kernel/plan/API files into cohesive modules (`<= 800 LOC`) while preserving `#![no_std]`, `#![forbid(unsafe_code)]`, zero execution allocations, and zero AArch64 NEON regression.
+- **4 KiB set-aliasing hardening (H2)**: expanded 256-bit Stockham workspace color avoidance to `?256 B` with `+64 B` quadrant padding (`use_stockham_quad_pad`, disabled conservatively on `IntelModern` deterministic profile).
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
