@@ -4,10 +4,11 @@
 use fearless_simd::{Level, dispatch};
 
 use super::dispatch_rfft::*;
+use super::scale::{scale_complex_slice_in_place, scale_slice_in_place};
 use crate::kernels::execute::{SpectrumIn, execute_cfft};
 use crate::kernels::rfft_native::NativeRfftPlan;
 use crate::plan::CfftState;
-use crate::types::{ComplexIn, ComplexOut, Float};
+use crate::types::{Complex, ComplexIn, ComplexOut, Float};
 
 /// Internal dispatch bridge connecting `Float` (`f32`/`f64`) to `fearless_simd::dispatch!`.
 #[doc(hidden)]
@@ -112,6 +113,10 @@ pub trait FloatSimdSealed: Float {
         output: &mut [Self],
         rfft_w: &[Self],
     );
+
+    fn dispatch_scale_slice(level: Level, data: &mut [Self], scale: Self);
+
+    fn dispatch_scale_complex_slice(level: Level, data: &mut [Complex<Self>], scale: Self);
 }
 
 macro_rules! impl_float_simd_dispatch {
@@ -444,6 +449,18 @@ macro_rules! impl_float_simd_dispatch {
                 rfft_w: &[Self],
             ) {
                 dispatch!(level, simd => run_rfft_convolve_simd::<_, $ty>(simd, state, input, spectrum, buf_re, buf_im, output, rfft_w));
+            }
+
+            fn dispatch_scale_slice(level: Level, data: &mut [Self], scale: Self) {
+                dispatch!(level, simd => scale_slice_in_place::<_, $ty>(simd, data, scale));
+            }
+
+            fn dispatch_scale_complex_slice(
+                level: Level,
+                data: &mut [Complex<Self>],
+                scale: Self,
+            ) {
+                dispatch!(level, simd => scale_complex_slice_in_place::<_, $ty>(simd, data, scale));
             }
         }
     };
